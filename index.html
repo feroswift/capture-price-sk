@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capture price FVE Slovensko 2022 – 2026</title>
+<style>
+:root{--color-fg:#1f1e1d;--color-fg-muted:#6b6a68;--color-bg:#faf9f5;--color-panel:#ffffff;--color-border-line:#e5e3dc;--color-ok:#2f7d4f;--color-warn:#b7791f;--color-bad:#c0392b;
+--font-anthropic-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
+--cds-font-size-caption:12.5px;--cds-font-size-body:14.5px;--cds-font-size-heading:18px;--cds-font-size-title:28px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:20px;--cds-gap-xl:28px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:18px;--cds-radius:10px;
+--cds-chart-muted:#c9c6bd;--cds-chart-grid:#eeece6;--cds-chart-axis:#cfccc4;--cds-chart-reference:#8a8780;--cds-text-secondary:#6b6a68;
+--cds-surface-popover:#fff;--cds-border:#e0ded7;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.12)}
+@media (prefers-color-scheme: dark){:root{--color-fg:#ecebe8;--color-fg-muted:#a8a6a1;--color-bg:#1d1d1c;--color-panel:#262624;--color-border-line:#3a3936;
+--cds-chart-muted:#55534f;--cds-chart-grid:#33322f;--cds-chart-axis:#4a4945;--cds-chart-reference:#9a978f;--cds-text-secondary:#a8a6a1;--cds-surface-popover:#2e2e2c;--cds-border:#444;}}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body)}
+#dash-root{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+.cp .foot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.cp .dl{display:inline-block;margin-top:var(--cds-gap-sm);padding:6px 12px;border:1px solid var(--color-border-line);border-radius:999px;color:var(--color-fg);text-decoration:none;font-size:var(--cds-font-size-caption)}
+</style><script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+d3.formatDefaultLocale({decimal:',',thousands:'\u00a0',grouping:[3],currency:['','\u00a0€']});
+(function(){
+  const store={}, draws={}, ons=[];
+  const files={monthly:'data/monthly.json',seasons:'data/seasons.json',profile:'data/profile.json'};
+  const run=()=>{ ons.forEach(f=>{try{f()}catch(e){console.error(e)}}); Object.keys(draws).forEach(n=>dash.draw(n)); };
+  window.dash={
+    colors:['#c96442','#3b6fb6','#2f8f5b','#9a6bb8'],
+    data:(id)=>store[id]||{status:'loading',data:[]},
+    onData:(fn)=>{ons.push(fn);try{fn()}catch(e){console.error(e)}},
+    draw:(name,fn)=>{ if(fn) draws[name]=fn; const f=draws[name]; if(!f) return;
+      document.querySelectorAll('[data-draw="'+name+'"]').forEach(el=>{try{f(el)}catch(e){console.error(name,e)}}); }
+  };
+  Object.entries(files).forEach(([id,u])=>fetch(u).then(r=>r.json()).then(j=>{store[id]={status:'ok',data:j.rows};run();})
+    .catch(()=>{store[id]={status:'error',data:[]};run();}));
+  let w=0; window.addEventListener('resize',()=>{ if(Math.abs(innerWidth-w)>20){w=innerWidth;Object.keys(draws).forEach(n=>dash.draw(n));} });
+})();
+</script></head><body><div id="dash-root">
+<style>
+.cp { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.cp h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.cp h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.cp h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.cp .lead { margin: var(--cds-gap-sm) 0 0; max-width: 60em; line-height: 1.5; }
+.cp .sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-md); line-height: 1.45; }
+.cp .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.cp .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); }
+.cp .kpi .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.cp .kpi .val { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin-top: var(--cds-gap-xs); }
+.cp .kpi .note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+.cp .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--cds-gap-md); }
+.cp .chart { position: relative; min-height: 220px; }
+.cp .chart.tall { min-height: 300px; }
+.cp .chart svg { display: block; width: 100%; overflow: visible; }
+.cp .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.cp .axis path, .cp .axis line { stroke: var(--cds-chart-axis); }
+.cp .grid line { stroke: var(--cds-chart-grid); }
+.cp .grid path { display: none; }
+.cp .stats { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); font-variant-numeric: tabular-nums; }
+.cp .stats b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.cp .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-lg); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-md); }
+.cp .legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cp .sw { display: inline-block; width: 18px; height: 0; border-top: 2px solid; }
+.cp .sw.dash { border-top-style: dashed; }
+.cp .sw.area { height: 10px; border: none; background: var(--cds-chart-muted); opacity: .5; }
+.cp .sw.bar { width: 10px; height: 10px; border: none; }
+.cp .lbtn { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: none; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 2px 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.cp .lbtn[aria-pressed="true"] { text-decoration: underline; }
+.cp .lbtn:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.cp .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 8px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
+.cp .tip .k { color: var(--cds-text-secondary); }
+.cp .tblwrap { overflow-x: auto; }
+.cp table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+.cp th, .cp td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.cp th:first-child, .cp td:first-child, .cp th:nth-child(2), .cp td:nth-child(2) { text-align: left; }
+.cp th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.cp tr.total td { font-weight: var(--cds-font-weight-medium); }
+.cp details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
+.cp details summary { cursor: pointer; color: var(--color-fg); }
+.cp .bad { color: var(--color-bad); }
+.cp .yearbar { display: flex; align-items: center; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+.cp .yearbar label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.cp .heat td.v { text-align: center; }
+.cp .meth { line-height: 1.55; }
+.cp .meth h3 { margin: var(--cds-gap-lg) 0 var(--cds-gap-xs); }
+.cp .meth p, .cp .meth ul { margin: var(--cds-gap-xs) 0; max-width: 62em; }
+.cp .meth ul { padding-left: 1.2em; }
+.cp .meth li { margin: 2px 0; }
+.cp .formula { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); margin: var(--cds-gap-sm) 0; overflow-x: auto; }
+.cp .meth code { font-size: .92em; background: var(--color-bg); padding: 1px 4px; border-radius: 3px; }
+</style>
+<div class="cp" data-read lang="sk">
+  <header id="intro">
+    <h1>Capture price FVE na Slovensku 2022 – 2026</h1>
+    <p class="lead">V roku <b data-draw="y-label">—</b> zarobila solárna elektráreň na dennom trhu OKTE v priemere <b data-draw="k-cap">—</b> €/MWh, čo je <b data-draw="k-rate">—</b> % baseloadu. Najslabšie obdobie bolo <b data-draw="k-worst">—</b> s capture rate <b data-draw="k-worst-rate">—</b> %.</p>
+    <div class="yearbar" id="rok">
+      <label for="cp-year">Rok</label>
+      <select class="dash-select" id="cp-year" aria-label="Rok">
+        <option value="2022">2022</option>
+        <option value="2023">2023</option>
+        <option value="2024">2024</option>
+        <option value="2025">2025</option>
+        <option value="2026" selected>2026 (do 17. 12.)</option>
+      </select>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis">
+    <div class="card kpi" id="kpi-base">
+      <div class="lbl">Baseload (priemer DAM)</div>
+      <div class="val"><span data-draw="v-base">—</span> €/MWh</div>
+      <div class="note">priemer všetkých intervalov za zvolený rok</div>
+    </div>
+    <div class="card kpi" id="kpi-cap">
+      <div class="lbl">Capture price FVE</div>
+      <div class="val"><span data-draw="v-cap">—</span> €/MWh</div>
+      <div class="note">vážené skutočnou výrobou FVE v SR</div>
+    </div>
+    <div class="card kpi" id="kpi-rate">
+      <div class="lbl">Capture rate</div>
+      <div class="val"><span data-draw="v-rate">—</span> %</div>
+      <div class="note">capture price ÷ baseload</div>
+    </div>
+    <div class="card kpi" id="kpi-neg">
+      <div class="lbl">Hodiny so zápornou cenou</div>
+      <div class="val"><span data-draw="v-neg">—</span> h</div>
+      <div class="note">súčet intervalov s cenou pod 0</div>
+    </div>
+  </section>
+
+  <section class="card" id="profily">
+    <h2>Denný profil ceny podľa ročného obdobia</h2>
+    <p class="sub">Priemerná cena v každom 15-min intervale dňa vo zvolenom roku. Šedá plocha znázorňuje tvar výroby FVE v danom období. Čiarkované čiary ukazujú baseload a capture price obdobia. Štyri grafy jedného roka zdieľajú rovnakú os. Do 30. 9. 2025 sa na dennom trhu obchodovalo po hodinách, preto majú staršie roky profil po hodinových schodoch.</p>
+    <div class="legend">
+      <span><i class="sw" data-role="sw-price"></i>Priemerná cena</span>
+      <span><i class="sw dash" style="border-color: var(--cds-chart-reference)"></i>Baseload</span>
+      <span><i class="sw dash" data-role="sw-cap"></i>Capture price</span>
+      <span><i class="sw area"></i>Výroba FVE (tvar)</span>
+    </div>
+    <div class="grid4">
+      <div id="prof-zima">
+        <h3>Zima <span class="sub">(jan, feb, dec)</span></h3>
+        <div class="chart" data-draw="prof" data-season="Zima" data-source="profile seasons"></div>
+        <div class="stats">Baseload <b data-draw="s-base" data-season="Zima">—</b> · Capture <b data-draw="s-cap" data-season="Zima">—</b> · Rate <b data-draw="s-rate" data-season="Zima">—</b> %</div>
+      </div>
+      <div id="prof-jar">
+        <h3>Jar <span class="sub">(mar – máj)</span></h3>
+        <div class="chart" data-draw="prof" data-season="Jar" data-source="profile seasons"></div>
+        <div class="stats">Baseload <b data-draw="s-base" data-season="Jar">—</b> · Capture <b data-draw="s-cap" data-season="Jar">—</b> · Rate <b data-draw="s-rate" data-season="Jar">—</b> %</div>
+      </div>
+      <div id="prof-leto">
+        <h3>Leto <span class="sub">(jún – aug)</span></h3>
+        <div class="chart" data-draw="prof" data-season="Leto" data-source="profile seasons"></div>
+        <div class="stats">Baseload <b data-draw="s-base" data-season="Leto">—</b> · Capture <b data-draw="s-cap" data-season="Leto">—</b> · Rate <b data-draw="s-rate" data-season="Leto">—</b> %</div>
+      </div>
+      <div id="prof-jesen">
+        <h3>Jeseň <span class="sub">(sep – nov)</span></h3>
+        <div class="chart" data-draw="prof" data-season="Jeseň" data-source="profile seasons"></div>
+        <div class="stats">Baseload <b data-draw="s-base" data-season="Jeseň">—</b> · Capture <b data-draw="s-cap" data-season="Jeseň">—</b> · Rate <b data-draw="s-rate" data-season="Jeseň">—</b> %</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="porovnanie">
+    <h2>Porovnanie denných profilov vo zvolenom roku</h2>
+    <p class="sub">Na jar a v lete má profil tvar „kačacej krivky“: cez poludnie cena klesá a večer prudko stúpa. Kliknutím na obdobie ho zvýrazníš.</p>
+    <div class="legend" id="cmp-legend">
+      <button type="button" class="lbtn" data-season="Zima" aria-pressed="false"><i class="sw" data-ci="0"></i>Zima</button>
+      <button type="button" class="lbtn" data-season="Jar" aria-pressed="false"><i class="sw" data-ci="1"></i>Jar</button>
+      <button type="button" class="lbtn" data-season="Leto" aria-pressed="false"><i class="sw" data-ci="2"></i>Leto</button>
+      <button type="button" class="lbtn" data-season="Jeseň" aria-pressed="false"><i class="sw" data-ci="3"></i>Jeseň</button>
+    </div>
+    <div class="chart tall" data-draw="cmp" data-source="profile"></div>
+  </section>
+
+  <section class="card" id="mesiace">
+    <h2>Baseload a capture price po mesiacoch</h2>
+    <p class="sub">Nad stĺpcami je uvedený capture rate. V roku 2026 je december započítaný len do 17. 12.</p>
+    <div class="legend">
+      <span><i class="sw bar" style="background: var(--cds-chart-muted)"></i>Baseload</span>
+      <span><i class="sw bar" data-role="bar-cap"></i>Capture price FVE</span>
+    </div>
+    <div class="chart tall" data-draw="months" data-source="monthly"></div>
+  </section>
+
+  <section class="card" id="obdobia">
+    <h2>Súhrn podľa ročných období vo zvolenom roku</h2>
+    <div class="tblwrap">
+      <table data-source="seasons" data-row-key="key">
+        <thead><tr>
+          <th data-field="season">Obdobie</th>
+          <th data-field="months">Mesiace</th>
+          <th data-field="baseload">Baseload €/MWh</th>
+          <th data-field="capture">Capture €/MWh</th>
+          <th data-field="capture_rate_pct">Rate %</th>
+          <th data-field="neg_hours">Záporné h</th>
+          <th data-field="min_price">Min €/MWh</th>
+          <th data-field="max_price">Max €/MWh</th>
+        </tr></thead>
+        <tbody data-draw="tbl"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="vyvoj">
+    <h2>Vývoj 2022 – 2026</h2>
+    <p class="sub">Celoročný baseload, capture price a capture rate (číslo nad stĺpcami) vo všetkých rokoch. Rok 2026 je len do 17. 12.</p>
+    <div class="legend">
+      <span><i class="sw bar" style="background: var(--cds-chart-muted)"></i>Baseload</span>
+      <span><i class="sw bar" data-role="bar-cap"></i>Capture price FVE</span>
+    </div>
+    <div class="chart tall" data-draw="years" data-source="seasons"></div>
+    <h3 style="margin-top: var(--cds-gap-lg)">Capture rate podľa obdobia a roka (%)</h3>
+    <div class="tblwrap">
+      <table class="heat" data-source="seasons">
+        <thead><tr><th>Obdobie</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th></tr></thead>
+        <tbody data-draw="heat"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card meth" id="metodika">
+    <h2>Ako počítam baseload a capture price</h2>
+    
+
+    <h3>1. Vstupné dáta</h3>
+    <ul>
+      <li><b>Cena:</b> výsledky denného trhu OKTE pre Slovensko. Do 30. 9. 2025 boli hodinové, od 1. 10. 2025 sú 15-minútové. Preberám ich cez Energy-Charts.</li>
+      <li><b>Výroba FVE:</b> skutočná hodinová výroba všetkých solárnych elektrární v SR podľa ENTSO-E (Actual Generation per Production Type – Solar).</li>
+    </ul>
+
+    <h3>2. Zjednotenie na 15 minút</h3>
+    <ul>
+      <li>Každý deň má 96 štvrťhodín v miestnom čase (SEČ/SELČ).</li>
+      <li>Hodinovú cenu priradím všetkým štyrom štvrťhodinám danej hodiny.</li>
+      <li>Hodinovú výrobu FVE lineárne prepočítam na 15 minút. Na hodnotu capture price to má len malý vplyv, ale cena a výroba tak majú rovnaký časový rozmer.</li>
+    </ul>
+
+    <h3>3. Vzorce</h3>
+    <div class="formula"><b>Baseload</b> = (cena₁ + cena₂ + … + cenaₙ) / n</div>
+    <p>Je to obyčajný priemer cien všetkých štvrťhodín v období, ako keby elektráreň vyrábala rovnomerne 24 hodín denne. V Exceli <code>=AVERAGE(cena)</code>.</p>
+    <div class="formula"><b>Capture price</b> = Σ (cenaᵢ × výroba FVEᵢ) / Σ výroba FVEᵢ</div>
+    <p>Je to priemer cien vážený tým, koľko FVE v danej štvrťhodine vyrobila. Noc má váhu nula, poludnie najvyššiu. Výsledkom je priemerná cena, ktorú by na spote dostala každá vyrobená MWh solárnej elektriny. V Exceli <code>=SUMPRODUCT(cena; výroba) / SUM(výroba)</code>.</p>
+    <div class="formula"><b>Capture rate</b> = capture price / baseload</div>
+    <p>Ukazuje, koľko percent priemernej ceny solárna elektrina reálne získa. Pod 100 % znamená, že FVE vyrába v časoch, keď je elektrina lacnejšia ako priemer.</p>
+
+    <h3>Jednoduchý príklad</h3>
+    <p>Predstav si deň s tromi intervalmi. Ráno je cena 100 €/MWh a FVE vyrobí 1 MWh. Na poludnie je cena 10 €/MWh a FVE vyrobí 4 MWh. Večer je cena 160 €/MWh a FVE nevyrobí nič.</p>
+    <ul>
+      <li>Baseload = (100 + 10 + 160) / 3 = <b>90 €/MWh</b></li>
+      <li>Capture price = (100×1 + 10×4 + 160×0) / (1 + 4 + 0) = 140 / 5 = <b>28 €/MWh</b></li>
+      <li>Capture rate = 28 / 90 = <b>31 %</b></li>
+    </ul>
+    <p>Presne tento jav vidno na jar: najviac sa vyrába cez poludnie, keď je cena najnižšia.</p>
+
+    <h3>Prečo môžu iné výpočty vychádzať inak</h3>
+    <ul>
+      <li><b>Iný profil výroby.</b> Modelový profil, napríklad PVGIS pre 1 MWp a typický rok, namiesto skutočnej výroby v SR. Model inak rozdelí výrobu medzi mesiace. Pre rok 2026 dáva PVGIS 1 MWp Bratislava (juh, sklon 35°) približne 90 €/MWh, kým skutočná výroba približne 82 €/MWh.</li>
+      <li><b>Iné spriemerovanie.</b> Ak sa namiesto váženia všetkých štvrťhodín spriemerujú mesačné capture prices, letné mesiace s veľkou výrobou dostanú rovnakú váhu ako zimné a výsledok vyjde vyšší.</li>
+      <li><b>Iné ceny alebo čas.</b> Iná zóna (CZ, HU, DE), hranice roka v UTC namiesto miestneho času, alebo hodinové ceny namiesto 15-min od októbra 2025.</li>
+      <li><b>Obmedzovanie výroby.</b> FVE, ktorá pri zápornej cene vypína, má vyššiu capture price. Tu počítam s plnou výrobou.</li>
+      <li><b>Rok 2026</b> je spočítaný len do 17. 12.</li>
+    </ul>
+    <p class="sub">Energy-Charts poskytuje dáta na súkromné a interné použitie. Do oficiálnych materiálov je vhodné prevziať ceny priamo z OKTE.</p>
+  </section>
+  <p class="foot">Zdroj: OKTE (denný trh SK) a ENTSO-E (výroba FVE SR), cez Energy-Charts. Stav k 17. 12. 2026.</p>
+</div>
+
+<script>
+window.cpYear = window.cpYear || 2026;
+window.cpFmt = d3.format(',.1f');
+window.cpFmt0 = d3.format(',.0f');
+window.cpMin = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
+window.cpTimeLabel = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+window.cpColor = (i) => dash.colors[i % dash.colors.length];
+window.cpSeasons = ['Zima', 'Jar', 'Leto', 'Jeseň'];
+window.cpSeasonRow = (season) => { const d = dash.data('seasons'); return d.status === 'ok' ? d.data.find((r) => +r.year === cpYear && r.season === season) : null; };
+// Draws a marked value span inside a drawing element
+window.cpMark = (el, source, field, key, text) => {
+  el.replaceChildren();
+  const s = document.createElement('span');
+  if (key != null) { s.dataset.source = source; s.dataset.field = field; s.dataset.where = 'key=' + key; }
+  s.textContent = text; el.appendChild(s);
+};
+window.cpTip = (el) => {
+  let t = el.querySelector(':scope > .tip');
+  if (!t) { t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.appendChild(t); }
+  return {
+    show(lines, x, y) {
+      t.replaceChildren();
+      lines.forEach(([k, v, c]) => { const r = document.createElement('div'); if (c) r.style.color = c; const a = document.createElement('span'); a.className = 'k'; a.textContent = k + ' '; const b = document.createElement('b'); b.textContent = v; r.append(a, b); t.appendChild(r); });
+      t.hidden = false;
+      const w = el.clientWidth, tw = t.offsetWidth;
+      t.style.left = Math.max(0, Math.min(w - tw, x + 12)) + 'px';
+      t.style.top = Math.max(0, y - 10) + 'px';
+    },
+    hide() { t.hidden = true; }
+  };
+};
+window.cpRedraw = () => ['y-label', 'k-cap', 'k-rate', 'k-worst', 'k-worst-rate', 'v-base', 'v-cap', 'v-rate', 'v-neg', 's-base', 's-cap', 's-rate', 'tbl', 'prof', 'cmp', 'months'].forEach((n) => dash.draw(n));
+document.querySelectorAll('#cp-year').forEach((sel) => {
+  sel.value = String(cpYear);
+  sel.addEventListener('change', () => { window.cpYear = +sel.value; cpRedraw(); });
+});
+</script>
+
+<script>
+dash.onData(() => {
+  document.querySelectorAll('[data-role="sw-price"]').forEach((e) => { e.style.borderColor = cpColor(0); });
+  document.querySelectorAll('[data-role="sw-cap"]').forEach((e) => { e.style.borderColor = cpColor(1); });
+  document.querySelectorAll('[data-role="bar-cap"]').forEach((e) => { e.style.background = cpColor(0); });
+  document.querySelectorAll('#cmp-legend .sw[data-ci]').forEach((e) => { e.style.borderColor = cpColor(+e.dataset.ci); });
+});
+
+function cpVal(field, season, fmt) {
+  return (el) => {
+    const se = season || el.dataset.season; const r = cpSeasonRow(se);
+    if (!r) { el.replaceChildren(); el.textContent = '—'; return; }
+    cpMark(el, 'seasons', field, r.key, fmt(+r[field]));
+  };
+}
+dash.draw('y-label', (el) => { el.textContent = cpYear === 2026 ? '2026 (do 17. 12.)' : String(cpYear); });
+dash.draw('k-cap', cpVal('capture', 'Celý rok', cpFmt));
+dash.draw('k-rate', cpVal('capture_rate_pct', 'Celý rok', cpFmt0));
+function cpWorst() { const d = dash.data('seasons'); if (d.status !== 'ok') return null; return d.data.filter((r) => +r.year === cpYear && r.season !== 'Celý rok').sort((a, b) => a.capture_rate_pct - b.capture_rate_pct)[0]; }
+dash.draw('k-worst', (el) => { const r = cpWorst(); el.textContent = r ? r.season.toLowerCase() : '—'; });
+dash.draw('k-worst-rate', (el) => { const r = cpWorst(); if (!r) { el.replaceChildren(); el.textContent = '—'; return; } cpMark(el, 'seasons', 'capture_rate_pct', r.key, cpFmt0(+r.capture_rate_pct)); });
+dash.draw('v-base', cpVal('baseload', 'Celý rok', cpFmt));
+dash.draw('v-cap', cpVal('capture', 'Celý rok', cpFmt));
+dash.draw('v-rate', cpVal('capture_rate_pct', 'Celý rok', cpFmt));
+dash.draw('v-neg', cpVal('neg_hours', 'Celý rok', cpFmt0));
+dash.draw('s-base', cpVal('baseload', null, cpFmt));
+dash.draw('s-cap', cpVal('capture', null, cpFmt));
+dash.draw('s-rate', cpVal('capture_rate_pct', null, cpFmt0));
+
+dash.draw('tbl', (tb) => {
+  const d = dash.data('seasons');
+  tb.replaceChildren();
+  if (d.status === 'error') { const td = tb.insertRow().insertCell(); td.colSpan = 8; td.textContent = 'Dáta sa nepodarilo načítať.'; return; }
+  if (d.status !== 'ok') return;
+  d.data.filter((r) => +r.year === cpYear).sort((a, b) => a.order - b.order).forEach((r) => {
+    const tr = tb.insertRow(); tr.dataset.key = r.key; if (r.season === 'Celý rok') tr.className = 'total';
+    [r.season, r.months, cpFmt(+r.baseload), cpFmt(+r.capture), cpFmt(+r.capture_rate_pct), cpFmt0(+r.neg_hours), cpFmt(+r.min_price), cpFmt(+r.max_price)]
+      .forEach((v) => { tr.insertCell().textContent = v; });
+  });
+});
+
+dash.draw('heat', (tb) => {
+  const d = dash.data('seasons');
+  tb.replaceChildren();
+  if (d.status === 'error') { const td = tb.insertRow().insertCell(); td.colSpan = 6; td.textContent = 'Dáta sa nepodarilo načítať.'; return; }
+  if (d.status !== 'ok') return;
+  const years = [2022, 2023, 2024, 2025, 2026];
+  const col = d3.scaleLinear().domain([30, 70, 100]).range(['var(--color-bad)', 'var(--color-warn)', 'var(--color-ok)']).clamp(true);
+  [...cpSeasons, 'Celý rok'].forEach((se) => {
+    const tr = tb.insertRow(); if (se === 'Celý rok') tr.className = 'total';
+    tr.insertCell().textContent = se;
+    years.forEach((y) => {
+      const r = d.data.find((x) => +x.year === y && x.season === se);
+      const td = tr.insertCell(); td.className = 'v';
+      if (!r) { td.textContent = '—'; return; }
+      const s = document.createElement('span');
+      s.dataset.source = 'seasons'; s.dataset.field = 'capture_rate_pct'; s.dataset.where = 'key=' + r.key;
+      s.textContent = cpFmt0(+r.capture_rate_pct);
+      const v = +r.capture_rate_pct;
+      s.style.color = v < 50 ? 'var(--color-bad)' : v < 75 ? 'var(--color-warn)' : 'var(--color-ok)';
+      s.style.fontWeight = 'var(--cds-font-weight-medium)';
+      td.appendChild(s);
+    });
+  });
+});
+</script>
+
+<script>
+dash.draw('prof', (el) => {
+  const P = dash.data('profile'), S = dash.data('seasons');
+  el.replaceChildren();
+  if (P.status === 'error' || S.status === 'error') { el.textContent = 'Graf sa nepodarilo načítať.'; return; }
+  if (P.status !== 'ok' || S.status !== 'ok') { el.textContent = '—'; return; }
+  const season = el.dataset.season;
+  const yr = P.data.filter((r) => +r.year === cpYear);
+  const rows = yr.filter((r) => r.season === season).map((r) => ({ m: cpMin(r.time), p: +r.avg_price, s: +r.solar_index_pct })).sort((a, b) => a.m - b.m);
+  const st = cpSeasonRow(season);
+  if (!rows.length || !st) { el.textContent = '—'; return; }
+  const allP = yr.map((r) => +r.avg_price);
+  const yMax = Math.max(d3.max(allP), d3.max(S.data.filter((r) => +r.year === cpYear && r.season !== 'Celý rok'), (r) => +r.capture)) * 1.05;
+  const yMin = Math.min(0, d3.min(allP));
+  const W = el.clientWidth || 300, H = 220, m = { t: 8, r: 8, b: 24, l: 38 };
+  const x = d3.scaleLinear().domain([0, 1440]).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([yMin, yMax]).nice().range([H - m.b, m.t]);
+  const ys = d3.scaleLinear().domain([0, 100]).range([H - m.b, m.t + (H - m.b - m.t) * 0.35]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    .attr('aria-label', `Denný profil ceny elektriny, ${season} ${cpYear}: baseload ${cpFmt(+st.baseload)}, capture ${cpFmt(+st.capture)} €/MWh`);
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  svg.append('path').datum(rows).attr('d', d3.area().x((d) => x(d.m)).y0(H - m.b).y1((d) => ys(d.s))).style('fill', 'var(--cds-chart-muted)').style('opacity', 0.45);
+  if (yMin < 0) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(+st.baseload)).attr('y2', y(+st.baseload)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3').style('stroke-width', 1.5);
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(+st.capture)).attr('y2', y(+st.capture)).style('stroke', cpColor(1)).style('stroke-dasharray', '4 3').style('stroke-width', 1.5);
+  svg.append('path').datum(rows).attr('d', d3.line().x((d) => x(d.m)).y((d) => y(d.p))).style('fill', 'none').style('stroke', cpColor(0)).style('stroke-width', 2);
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues([0, 360, 720, 1080, 1440]).tickFormat((v) => String(v / 60).padStart(2, '0') + ':00'));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
+  const dot = svg.append('circle').attr('r', 3.5).style('fill', cpColor(0)).style('display', 'none');
+  const tip = cpTip(el);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px] = d3.pointer(ev);
+      const d = rows[Math.max(0, Math.min(rows.length - 1, Math.round(x.invert(px) / 15)))];
+      dot.style('display', null).attr('cx', x(d.m)).attr('cy', y(d.p));
+      tip.show([[cpTimeLabel(d.m), ''], ['Cena', cpFmt(d.p) + ' €/MWh'], ['Výroba FVE', cpFmt0(d.s) + ' % max.']], x(d.m), y(d.p));
+    })
+    .on('pointerleave', () => { dot.style('display', 'none'); tip.hide(); });
+});
+</script>
+
+<script>
+window.cpPicked = window.cpPicked || new Set();
+window.cpHover = null;
+function cpApplyHighlight() {
+  const active = cpHover ? new Set([cpHover, ...cpPicked]) : cpPicked;
+  document.querySelectorAll('#porovnanie path[data-season]').forEach((p) => {
+    const on = active.size === 0 || active.has(p.dataset.season);
+    p.style.opacity = on ? 1 : 0.2; p.style.strokeWidth = active.size && on ? 3 : 2;
+  });
+  document.querySelectorAll('#cmp-legend .lbtn').forEach((b) => b.setAttribute('aria-pressed', cpPicked.has(b.dataset.season) ? 'true' : 'false'));
+}
+document.querySelectorAll('#cmp-legend .lbtn').forEach((b) => {
+  b.addEventListener('click', () => { const s = b.dataset.season; cpPicked.has(s) ? cpPicked.delete(s) : cpPicked.add(s); cpApplyHighlight(); });
+  b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { cpHover = b.dataset.season; cpApplyHighlight(); } });
+  b.addEventListener('pointerleave', () => { cpHover = null; cpApplyHighlight(); });
+  b.addEventListener('focus', () => { if (b.matches(':focus-visible')) { cpHover = b.dataset.season; cpApplyHighlight(); } });
+  b.addEventListener('blur', () => { cpHover = null; cpApplyHighlight(); });
+});
+
+dash.draw('cmp', (el) => {
+  const P = dash.data('profile');
+  el.replaceChildren();
+  if (P.status === 'error') { el.textContent = 'Graf sa nepodarilo načítať.'; return; }
+  if (P.status !== 'ok') { el.textContent = '—'; return; }
+  const yr = P.data.filter((r) => +r.year === cpYear);
+  const series = cpSeasons.map((s, i) => ({ s, i, rows: yr.filter((r) => r.season === s).map((r) => ({ m: cpMin(r.time), p: +r.avg_price })).sort((a, b) => a.m - b.m) })).filter((x) => x.rows.length);
+  if (!series.length) { el.textContent = '—'; return; }
+  const W = el.clientWidth || 600, H = 300, m = { t: 10, r: 10, b: 26, l: 38 };
+  const all = yr.map((r) => +r.avg_price);
+  const x = d3.scaleLinear().domain([0, 1440]).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([Math.min(0, d3.min(all)), d3.max(all) * 1.05]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', `Priemerná cena elektriny počas dňa pre zimu, jar, leto a jeseň ${cpYear}`);
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  series.forEach((se) => {
+    svg.append('path').datum(se.rows).attr('data-season', se.s).attr('d', d3.line().x((d) => x(d.m)).y((d) => y(d.p))).style('fill', 'none').style('stroke', cpColor(se.i)).style('stroke-width', 2);
+  });
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(d3.range(0, 1441, W < 450 ? 360 : 180)).tickFormat((v) => String(v / 60).padStart(2, '0') + ':00'));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6));
+  svg.append('text').attr('x', m.l + 4).attr('y', m.t + 10).text('€/MWh');
+  const vline = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+  const tip = cpTip(el);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px, py] = d3.pointer(ev); const k = Math.max(0, Math.min(95, Math.round(x.invert(px) / 15)));
+      const mm = k * 15; vline.style('display', null).attr('x1', x(mm)).attr('x2', x(mm));
+      tip.show([[cpTimeLabel(mm), ''], ...series.map((se) => [se.s, se.rows[k] ? cpFmt(se.rows[k].p) + ' €/MWh' : '—', cpColor(se.i)])], x(mm), py);
+    })
+    .on('pointerleave', () => { vline.style('display', 'none'); tip.hide(); });
+  cpApplyHighlight();
+});
+</script>
+
+<script>
+function cpBars(el, rows, label, ariaLabel, tipTitle) {
+  const W = el.clientWidth || 600, H = 300, m = { t: 22, r: 8, b: 24, l: 38 };
+  const x = d3.scaleBand().domain(rows.map(label)).range([m.l, W - m.r]).padding(0.2);
+  const xi = d3.scaleBand().domain(['b', 'c']).range([0, x.bandwidth()]).padding(0.08);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(+r.baseload, +r.capture)) * 1.08]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', ariaLabel);
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  const tip = cpTip(el);
+  const g = svg.selectAll('g.mo').data(rows).join('g').attr('class', 'mo').attr('transform', (r) => `translate(${x(label(r))},0)`);
+  g.append('rect').attr('x', xi('b')).attr('width', xi.bandwidth()).attr('y', (r) => y(+r.baseload)).attr('height', (r) => y(0) - y(+r.baseload)).style('fill', 'var(--cds-chart-muted)');
+  g.append('rect').attr('x', xi('c')).attr('width', xi.bandwidth()).attr('y', (r) => y(Math.max(0, +r.capture))).attr('height', (r) => Math.abs(y(0) - y(+r.capture))).style('fill', cpColor(0));
+  if (x.bandwidth() > 22) g.append('text').attr('x', x.bandwidth() / 2).attr('y', (r) => y(Math.max(+r.baseload, +r.capture)) - 5).attr('text-anchor', 'middle').text((r) => cpFmt0(+r.capture_rate_pct) + ' %');
+  g.append('rect').attr('width', x.bandwidth()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', (ev, r) => {
+      const [px, py] = d3.pointer(ev, el);
+      tip.show([[tipTitle(r), ''], ['Baseload', cpFmt(+r.baseload) + ' €/MWh'], ['Capture', cpFmt(+r.capture) + ' €/MWh', cpColor(0)], ['Rate', cpFmt(+r.capture_rate_pct) + ' %'], ['Záporné hodiny', cpFmt0(+r.neg_hours)]], px, py);
+    })
+    .on('pointerleave', () => tip.hide());
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSizeOuter(0));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6));
+}
+
+dash.draw('months', (el) => {
+  const D = dash.data('monthly');
+  el.replaceChildren();
+  if (D.status === 'error') { el.textContent = 'Graf sa nepodarilo načítať.'; return; }
+  if (D.status !== 'ok') { el.textContent = '—'; return; }
+  const rows = D.data.filter((r) => +r.year === cpYear).sort((a, b) => a.month_no - b.month_no);
+  if (!rows.length) { el.textContent = '—'; return; }
+  cpBars(el, rows, (r) => r.month, `Mesačný baseload a capture price FVE na Slovensku v roku ${cpYear}`, (r) => r.month + ' ' + cpYear);
+});
+
+dash.draw('years', (el) => {
+  const D = dash.data('seasons');
+  el.replaceChildren();
+  if (D.status === 'error') { el.textContent = 'Graf sa nepodarilo načítať.'; return; }
+  if (D.status !== 'ok') { el.textContent = '—'; return; }
+  const rows = D.data.filter((r) => r.season === 'Celý rok').sort((a, b) => a.year - b.year);
+  cpBars(el, rows, (r) => (+r.year === 2026 ? '2026*' : String(r.year)), 'Celoročný baseload a capture price FVE na Slovensku 2022 až 2026', (r) => 'Rok ' + r.year);
+});
+</script>
+
+</div></body></html>
