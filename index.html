@@ -101,6 +101,21 @@ d3.formatDefaultLocale({decimal:',',thousands:'\u00a0',grouping:[3],currency:[''
 .cp .den-legend{margin:var(--cds-gap-sm) 0 0}
 .cp .den-legend .sw.area{background:#f4c542}
 .cp .den-cap{min-height:3.2em;margin:var(--cds-gap-sm) 0 0;font-size:var(--cds-font-size-body);line-height:1.5}
+.cp #bs-svg{display:block;width:100%;height:auto;color:var(--color-fg)}
+.cp #bs-svg .den-lbl{fill:var(--cds-text-secondary);font-size:12px;font-family:var(--font-anthropic-sans)}
+.cp #bs-svg .den-slbl{fill:#fff;font-size:13px;font-weight:600;font-family:var(--font-anthropic-sans);paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3px}
+.cp #bs-svg .den-big{fill:#fff;font-size:36px;font-weight:700;font-family:var(--font-anthropic-sans);font-variant-numeric:tabular-nums}
+.cp #bs-svg .den-b1{fill:rgba(255,255,255,.9);font-size:11px;font-weight:600;letter-spacing:.06em;font-family:var(--font-anthropic-sans)}
+.cp #bs-svg .den-b2{fill:#fff;font-size:11.5px;font-family:var(--font-anthropic-sans)}
+.cp #bs-svg .den-clk{fill:#fff;font-size:26px;font-weight:700;font-family:var(--font-anthropic-sans);font-variant-numeric:tabular-nums}
+.cp #bs-svg .bs-rev{fill:#ffe066;font-size:22px;font-weight:700;font-family:var(--font-anthropic-sans);font-variant-numeric:tabular-nums}
+.cp #bs-svg .bs-ban{fill:#fff;font-size:15px;font-weight:700;font-family:var(--font-anthropic-sans)}
+.cp #bs-svg .bs-tag{fill:#fff;font-size:12px;font-weight:700;font-family:var(--font-anthropic-sans)}
+.cp #bs-svg .bs-pill{fill:#fff;font-size:12px;font-weight:700;font-family:var(--font-anthropic-sans)}
+.cp #bs-svg .bs-soc{fill:#fff;font-size:16px;font-weight:700;font-family:var(--font-anthropic-sans);paint-order:stroke;stroke:rgba(0,0,0,.5);stroke-width:3px}
+.cp .bs-rules{margin-top:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.55}
+.cp .bs-rules summary{cursor:pointer;color:var(--color-fg)}
+.cp .bs-rules ul{padding-left:1.2em;margin:var(--cds-gap-xs) 0}
 </style>
 <div class="cp" data-read lang="sk">
   <header id="intro">
@@ -171,6 +186,34 @@ d3.formatDefaultLocale({decimal:',',thousands:'\u00a0',grouping:[3],currency:[''
       <span><i class="sw area"></i>Výroba FVE (tvar)</span>
     </div>
     <p class="den-cap" id="den-cap" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="bess">
+    <h2>FVE + batéria (BESS): ako tečie elektrina a peniaze počas dňa</h2>
+    <p class="sub">Modelový projekt: FVE 10 MWp s pripojením do siete 6 MW a batéria 5 MW / 10 MWh s účinnosťou 90 %. Použité sú skutočné 15-min ceny OKTE zo slnečného dňa 7. 4. 2026 a skutočný tvar výroby FVE. Batéria sa riadi jednoduchými pravidlami, ktoré sú popísané pod animáciou.</p>
+    <div class="den-ctrl">
+      <button type="button" class="lbtn" id="bs-play" aria-pressed="false">▶ Spustiť</button>
+      <input type="range" id="bs-time" min="0" max="1439" step="1" value="0" aria-label="Čas dňa">
+      <span class="den-clock" id="bs-clock">00:00</span>
+    </div>
+    <svg id="bs-svg" viewBox="0 0 800 500" role="img" aria-label="Animácia toku elektriny medzi fotovoltikou, batériou a sieťou počas dňa podľa ceny elektriny."></svg>
+    <div class="legend den-legend">
+      <span><i class="sw" style="border-color:#c96442"></i>Cena (€/MWh, ľavá os)</span>
+      <span><i class="sw bar" style="background:#2f8f5b"></i>Nabitie batérie (%, pravá os)</span>
+      <span><i class="sw area"></i>Výroba FVE</span>
+    </div>
+    <p class="den-cap" id="bs-cap" aria-live="polite"></p>
+    <details class="bs-rules">
+      <summary>Pravidlá riadenia batérie v modeli</summary>
+      <ul>
+        <li><b>Noc (0 – 5 h):</b> v najlacnejších štvrťhodinách sa batéria nabije zo siete na 100 %.</li>
+        <li><b>Ráno (5 – 10 h):</b> v najdrahších štvrťhodinách rannej špičky sa batéria vybije do siete. Ide o arbitráž: kúpiť lacno, predať draho.</li>
+        <li><b>Deň, kladná cena:</b> FVE predáva do siete. Čo presiahne pripojenie 6 MW, ide do batérie, namiesto aby sa výroba obmedzila.</li>
+        <li><b>Deň, záporná cena:</b> FVE sa vypne, aby za dodávku neplatila. Batéria sa nabíja zo siete v najzápornejších štvrťhodinách, takže za odber elektriny ešte dostane zaplatené.</li>
+        <li><b>Večer (18 – 24 h):</b> batéria sa vybije v najdrahších štvrťhodinách večernej špičky.</li>
+      </ul>
+      <p>Model je zjednodušený: pozná ceny celého dňa vopred (ako pri dennom trhu), neráta s poplatkami za sieť, s opotrebením batérie ani s podpornými službami pre SEPS, ktoré sú pri reálnych batériách dôležitým zdrojom príjmov.</p>
+    </details>
   </section>
 
   <section class="card" id="profily">
@@ -836,6 +879,232 @@ dash.draw('years', (el) => {
       io.observe(svgEl);
     }
   });
+})();
+</script>
+
+<script>
+(function () {
+  const svg = document.getElementById('bs-svg');
+  if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg', W = 800, SH = 290, CH_T = 330, CH_B = 470, CH_L = 52, CH_R = 740;
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
+  const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return 'rgb(' + x.map((v, i) => Math.round(lerp(v, y[i], t))).join(',') + ')'; };
+  const fmt = (v, d = 0) => v.toLocaleString('sk-SK', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  const defs = el('defs', {});
+  const sky = el('linearGradient', { id: 'bs-sky', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  const s1 = el('stop', { offset: '0%' }, sky), s2 = el('stop', { offset: '100%' }, sky);
+  const pvg = el('linearGradient', { id: 'bs-pv', x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
+  const p1 = el('stop', { offset: '0%' }, pvg), p2 = el('stop', { offset: '100%' }, pvg);
+  const sunG = el('radialGradient', { id: 'bs-sun' }, defs);
+  el('stop', { offset: '0%', 'stop-color': '#fff6c8' }, sunG); el('stop', { offset: '40%', 'stop-color': '#ffd23f' }, sunG); el('stop', { offset: '100%', 'stop-color': '#ffb703', 'stop-opacity': 0 }, sunG);
+  const clip = el('clipPath', { id: 'bs-clip' }, defs); el('rect', { width: W, height: SH, rx: 14 }, clip);
+  const sc = el('g', { 'clip-path': 'url(#bs-clip)' });
+  el('rect', { width: W, height: SH, fill: 'url(#bs-sky)' }, sc);
+  const stars = []; for (let i = 0; i < 30; i++) stars.push(el('circle', { cx: (i * 211) % W, cy: 10 + (i * 67) % 110, r: i % 4 ? 1 : 1.6, fill: '#fff' }, sc));
+  const sun = el('g', {}, sc); el('circle', { r: 55, fill: 'url(#bs-sun)' }, sun); el('circle', { r: 18, fill: '#ffd23f' }, sun);
+  const moon = el('g', {}, sc); el('circle', { r: 15, fill: '#f1f3ff' }, moon); const mcut = el('circle', { r: 13, cx: 7, cy: -4 }, moon);
+  const hill = el('path', { d: `M0 ${SH - 80} C 200 ${SH - 120} 420 ${SH - 95} 800 ${SH - 115} L800 ${SH} L0 ${SH}Z` }, sc);
+  const ground = el('path', { d: `M0 ${SH - 55} Q 400 ${SH - 70} 800 ${SH - 52} L800 ${SH} L0 ${SH}Z` }, sc);
+
+  // --- solar park (left)
+  const glints = [];
+  [[SH - 112, 0.7, 40], [SH - 92, 0.85, 26], [SH - 70, 1, 12]].forEach(([ry, s, x0]) => {
+    for (let i = 0; i < 5; i++) {
+      const g = el('g', { transform: `translate(${x0 + i * 33 * s + (1 - s) * 50},${ry}) scale(${s})` }, sc);
+      el('line', { x1: 15, y1: 15, x2: 15, y2: 27, stroke: '#4a4f57', 'stroke-width': 2.4 }, g);
+      el('polygon', { points: '0,16 7,0 35,0 28,16', fill: 'url(#bs-pv)', stroke: '#c9d6e3', 'stroke-width': 1 }, g);
+      el('path', { d: 'M3.5 8 L31.5 8 M12 16 L18 0 M20 16 L26 0', stroke: '#c9d6e3', 'stroke-width': 0.6 }, g);
+      glints.push(el('polygon', { points: '9,3 13,3 9,13 5,13', fill: '#fff' }, g));
+    }
+  });
+  const offSign = el('g', { transform: `translate(105,${SH - 150})` }, sc);
+  el('rect', { x: -48, y: -14, width: 96, height: 24, rx: 12, fill: '#c0392b' }, offSign);
+  el('text', { x: 0, y: 3, 'text-anchor': 'middle', class: 'bs-pill' }, offSign).textContent = '⛔ FVE vypnutá';
+
+  // --- battery (center)
+  const BX = 370, BY = SH - 140;
+  const bat = el('g', { transform: `translate(${BX},${BY})` }, sc);
+  el('rect', { x: 0, y: 0, width: 90, height: 78, rx: 6, fill: '#e8ecf1', stroke: '#8a94a3', 'stroke-width': 2 }, bat);
+  for (let k = 1; k < 6; k++) el('line', { x1: k * 15, y1: 6, x2: k * 15, y2: 72, stroke: '#c5ccd6' }, bat);
+  el('rect', { x: 10, y: 14, width: 70, height: 50, rx: 5, fill: '#1e2732' }, bat);
+  const socFill = el('rect', { x: 13, width: 64, rx: 3, fill: '#2f8f5b' }, bat);
+  const socT = el('text', { x: 45, y: 46, 'text-anchor': 'middle', class: 'bs-soc' }, bat);
+  el('rect', { x: 36, y: -6, width: 18, height: 6, rx: 2, fill: '#8a94a3' }, bat);
+
+  // --- grid (right): pylon + substation + town
+  const GX = 690, GY = SH - 60;
+  el('path', { d: `M${GX - 14} ${GY + 6} L${GX} ${GY - 92} L${GX + 14} ${GY + 6} M${GX - 22} ${GY - 70} L${GX + 22} ${GY - 70} M${GX - 16} ${GY - 48} L${GX + 16} ${GY - 48} M${GX - 9} ${GY - 22} L${GX + 9} ${GY - 22}`, stroke: '#5a5f68', 'stroke-width': 2, fill: 'none' }, sc);
+  el('path', { d: `M${GX + 22} ${GY - 70} Q 760 ${GY - 60} 820 ${GY - 74}`, stroke: '#3d424a', fill: 'none' }, sc);
+  const sub = el('g', { transform: `translate(${GX - 75},${GY - 34})` }, sc);
+  el('rect', { width: 50, height: 36, fill: '#9aa0a8' }, sub); el('rect', { x: 8, y: -10, width: 10, height: 10, fill: '#7d838c' }, sub); el('rect', { x: 30, y: -10, width: 10, height: 10, fill: '#7d838c' }, sub);
+  const zap = el('text', { x: 25, y: 26, 'text-anchor': 'middle', 'font-size': 16 }, sub); zap.textContent = '⚡';
+
+  // labels
+  const lab = (x, t) => { el('text', { x, y: SH - 12, 'text-anchor': 'middle', class: 'den-slbl' }, sc).textContent = t; };
+  lab(105, 'FVE 10 MWp'); lab(415, 'Batéria 5 MW / 10 MWh'); lab(680, 'Sieť / trh OKTE');
+
+  // --- flow paths
+  const PVp = [150, SH - 110], BATl = [BX - 2, BY + 40], BATr = [BX + 92, BY + 40], GRID = [GX - 50, GY - 40];
+  const paths = {
+    pv_grid: `M${PVp[0]} ${PVp[1] - 10} C 300 ${SH - 245} 560 ${SH - 245} ${GRID[0] + 10} ${GRID[1] - 20}`,
+    pv_bess: `M${PVp[0] + 10} ${PVp[1] + 10} C 250 ${BY + 30} 300 ${BY + 40} ${BATl[0]} ${BATl[1]}`,
+    grid_bess: `M${GRID[0]} ${GRID[1] + 20} C 600 ${BY + 85} 520 ${BY + 75} ${BATr[0]} ${BATr[1] + 12}`,
+    bess_grid: `M${BATr[0]} ${BATr[1] - 12} C 520 ${BY + 5} 600 ${BY - 5} ${GRID[0]} ${GRID[1] - 2}`
+  };
+  const COL = { pv_grid: '#f4b400', pv_bess: '#f4b400', grid_bess: '#3b6fb6', bess_grid: '#2f8f5b' };
+  const flows = {};
+  Object.keys(paths).forEach((k) => {
+    const base = el('path', { d: paths[k], fill: 'none', stroke: COL[k], 'stroke-width': 3, 'stroke-opacity': 0.18, 'stroke-linecap': 'round' }, sc);
+    const live = el('path', { d: paths[k], fill: 'none', stroke: COL[k], 'stroke-width': 4, 'stroke-dasharray': '2 12', 'stroke-linecap': 'round' }, sc);
+    const tagG = el('g', {}, sc);
+    const tagBg = el('rect', { rx: 9, height: 20, fill: COL[k] }, tagG);
+    const tagT = el('text', { y: 14, 'text-anchor': 'middle', class: 'bs-tag' }, tagG);
+    flows[k] = { base, live, tagG, tagBg, tagT, len: 0 };
+  });
+
+  // price badge + clock + revenue
+  const badge = el('g', { transform: 'translate(14,12)' }, sc);
+  const bBg = el('rect', { width: 178, height: 80, rx: 14, opacity: 0.94 }, badge);
+  el('text', { x: 12, y: 20, class: 'den-b1' }, badge).textContent = 'CENA ELEKTRINY TERAZ';
+  const bP = el('text', { x: 12, y: 58, class: 'den-big' }, badge);
+  el('text', { x: 166, y: 58, class: 'den-b1', 'text-anchor': 'end' }, badge).textContent = '€/MWh';
+  const bS = el('text', { x: 12, y: 74, class: 'den-b2' }, badge);
+  const rv = el('g', { transform: `translate(${W - 14},12)` }, sc);
+  el('rect', { x: -212, width: 212, height: 80, rx: 14, fill: 'rgba(0,0,0,.4)' }, rv);
+  const rClock = el('text', { x: -200, y: 30, class: 'den-clk' }, rv);
+  el('text', { x: -12, y: 20, class: 'den-b1', 'text-anchor': 'end' }, rv).textContent = 'ČISTÝ VÝNOS DNES';
+  const rTot = el('text', { x: -12, y: 46, class: 'bs-rev', 'text-anchor': 'end' }, rv);
+  const rPv = el('text', { x: -12, y: 70, class: 'den-b2', 'text-anchor': 'end' }, rv);
+  // mode banner
+  const banner = el('g', { transform: `translate(${W / 2},${108})` }, sc);
+  const banBg = el('rect', { y: -17, height: 34, rx: 17, fill: 'rgba(0,0,0,.55)' }, banner);
+  const banT = el('text', { y: 6, 'text-anchor': 'middle', class: 'bs-ban' }, banner);
+
+  // --- chart
+  const ch = el('g', {});
+  const grid = el('g', {}, ch);
+  const pvA = el('path', { fill: '#f4c542', opacity: 0.28 }, ch);
+  const socA = el('path', { fill: '#2f8f5b', opacity: 0.16 }, ch);
+  const socL = el('path', { fill: 'none', stroke: '#2f8f5b', 'stroke-width': 2.5 }, ch);
+  const prBg = el('path', { fill: 'none', stroke: 'currentColor', 'stroke-opacity': 0.15, 'stroke-width': 2 }, ch);
+  const prL = el('path', { fill: 'none', stroke: '#c96442', 'stroke-width': 3, 'stroke-linejoin': 'round' }, ch);
+  const zeroL = el('line', { stroke: '#8a8780' }, ch);
+  const cur = el('line', { stroke: '#8a8780' }, ch);
+  const dot = el('circle', { r: 6, stroke: '#fff', 'stroke-width': 2 }, ch);
+  el('text', { x: CH_L - 6, y: CH_T - 10, class: 'den-lbl' }, ch).textContent = '€/MWh';
+  el('text', { x: CH_R + 40, y: CH_T - 10, class: 'den-lbl', 'text-anchor': 'end', fill: '#2f8f5b' }, ch).textContent = 'batéria %';
+
+  const x = (m) => CH_L + (CH_R - CH_L) * m / 1440;
+  let R = [], meta = {}, y = (v) => v, ys = (v) => CH_B - (CH_B - CH_T) * v / 100, rise = 360, set = 1140, pvMax = 7.8, avg = 0;
+  function setup(j) {
+    R = j.rows.map((r) => { const [h, mm] = r.time.split(':').map(Number); return Object.assign({ m: h * 60 + mm }, r); }); meta = j.meta;
+    const ps = R.map((r) => r.price), lo = Math.min(0, ...ps), hi = Math.max(...ps) * 1.1;
+    y = (v) => CH_B - (CH_B - CH_T) * (v - lo) / (hi - lo);
+    avg = ps.reduce((a, b) => a + b, 0) / ps.length;
+    const on = R.filter((r) => r.pv > 0.01); rise = on[0].m - 20; set = on[on.length - 1].m + 30;
+    pvMax = Math.max(...R.map((r) => r.pv));
+    for (let v = Math.ceil(lo / 50) * 50; v <= hi; v += 50) { el('line', { x1: CH_L, x2: CH_R, y1: y(v), y2: y(v), stroke: 'currentColor', 'stroke-opacity': 0.08 }, grid); el('text', { x: CH_L - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'den-lbl' }, grid).textContent = v; }
+    [0, 50, 100].forEach((v) => { el('text', { x: CH_R + 6, y: ys(v) + 4, class: 'den-lbl', fill: '#2f8f5b' }, grid).textContent = v + ' %'; });
+    [0, 6, 12, 18, 24].forEach((h) => { el('text', { x: x(h * 60), y: CH_B + 18, 'text-anchor': 'middle', class: 'den-lbl' }, grid).textContent = String(h).padStart(2, '0') + ':00'; });
+    prBg.setAttribute('d', 'M' + R.map((r) => `${x(r.m)},${y(r.price)}`).join('L'));
+    const yp = (v) => CH_B - (CH_B - CH_T) * 0.5 * v / pvMax;
+    pvA.setAttribute('d', `M${x(0)},${CH_B}` + R.map((r) => `L${x(r.m)},${yp(r.pv)}`).join('') + `L${x(1425)},${CH_B}Z`);
+    zeroL.setAttribute('x1', CH_L); zeroL.setAttribute('x2', CH_R); zeroL.setAttribute('y1', y(0)); zeroL.setAttribute('y2', y(0));
+    Object.values(flows).forEach((f) => { try { f.len = f.base.getTotalLength(); } catch (e) { f.len = 300; } });
+  }
+
+  const MODES = {
+    idle: ['🌙 Čakám', '🌙 Noc. FVE nevyrába a batéria čaká na najlacnejšie štvrťhodiny.'],
+    arb_buy: ['🔋 Arbitráž: nakupujem lacno', '🌙 Arbitráž, 1. krok: v noci je elektrina lacnejšia, batéria sa nabíja zo siete.'],
+    arb_sell: ['💰 Arbitráž: predávam drahšie', '🌅 Arbitráž, 2. krok: ráno ľudia vstávajú a cena stúpa. Batéria predáva elektrinu drahšie, ako ju v noci kúpila. Ak pritom už svieti slnko, súčasne predáva aj FVE.'],
+    sell: ['☀️ Predávam z FVE', '☀️ FVE vyrába a cena je kladná, celú výrobu predávam do siete.'],
+    pv_charge: ['☀️ Predávam + prebytok do batérie', '☀️ FVE vyrába viac, ako unesie pripojenie (6 MW). Do siete ide 6 MW a prebytok sa ukladá do batérie, namiesto aby sa zahodil.'],
+    neg: ['⛔ Záporná cena: FVE vypnutá', '⛔ Cena je záporná, za dodávku by som musel platiť, preto je FVE vypnutá. Batéria zatiaľ čaká na ešte zápornejšie ceny.'],
+    neg_charge: ['🔋 Nabíjam zo siete a dostanem zaplatené', '🔋 Cena je hlboko pod nulou. FVE je vypnutá a batéria sa nabíja zo siete, takže za odber elektriny ešte dostanem zaplatené.'],
+    evening: ['🌆 Predávam z batérie', '🌆 Večerná špička: slnko zapadlo a cena je najvyššia za deň. Batéria predáva elektrinu, ktorú cez deň nabrala takmer zadarmo.']
+  };
+
+  function setFlow(k, mw, m) {
+    const f = flows[k], on = mw > 0.05;
+    f.live.setAttribute('opacity', on ? 1 : 0);
+    f.live.setAttribute('stroke-width', 3 + mw * 0.9);
+    f.live.setAttribute('stroke-dashoffset', -(m * 6) % 1000);
+    f.tagG.setAttribute('opacity', on ? 1 : 0);
+    if (on) {
+      const pt = f.base.getPointAtLength(f.len * 0.5);
+      const txt = fmt(mw, 1) + ' MW'; f.tagT.textContent = txt;
+      const w = 12 + txt.length * 7; f.tagBg.setAttribute('x', pt.x - w / 2); f.tagBg.setAttribute('width', w); f.tagBg.setAttribute('y', pt.y - 10);
+      f.tagT.setAttribute('x', pt.x); f.tagT.setAttribute('y', pt.y + 4);
+    }
+  }
+
+  function render(m) {
+    if (!R.length) return;
+    m = clamp(m, 0, 1439);
+    const i = Math.min(R.length - 1, Math.floor(m / 15)), r = R[i], prev = i ? R[i - 1] : { rev_cum: 0, rev_pv_only_cum: 0 }, f = (m % 15) / 15;
+    const day = clamp(Math.min((m - rise + 20) / 70, (set + 20 - m) / 70), 0, 1);
+    const top = mix('#070d24', '#4aa3df', day), botm = mix('#1c2550', '#d9f0ff', day);
+    s1.setAttribute('stop-color', top); s2.setAttribute('stop-color', botm); mcut.setAttribute('fill', top);
+    stars.forEach((s, k) => s.setAttribute('opacity', (1 - day) * (0.5 + 0.5 * Math.sin(m / 9 + k))));
+    hill.setAttribute('fill', mix('#24344f', '#8fc49a', day)); ground.setAttribute('fill', mix('#183020', '#4f9446', day));
+    const st = (m - rise) / (set - rise);
+    if (st > 0 && st < 1) { sun.setAttribute('opacity', 1); sun.setAttribute('transform', `translate(${lerp(30, 770, st)},${SH - 80 - Math.sin(Math.PI * st) * 175})`); } else sun.setAttribute('opacity', 0);
+    const mt = m > set ? (m - set) / (1440 - set + rise) : m < rise ? (m + 1440 - set) / (1440 - set + rise) : -1;
+    if (mt >= 0) { moon.setAttribute('opacity', 1); moon.setAttribute('transform', `translate(${lerp(40, 760, mt)},${SH - 100 - Math.sin(Math.PI * mt) * 140})`); } else moon.setAttribute('opacity', 0);
+    // panels
+    const pvOut = r.pv_grid + r.pv_bess, off = r.pv > 0.3 && pvOut < 0.05;
+    const lit = off ? 0.15 : pvOut / pvMax;
+    p1.setAttribute('stop-color', mix('#0e1726', off ? '#8d939c' : '#7fc0ff', off ? 0.6 : lit)); p2.setAttribute('stop-color', mix('#0a1320', off ? '#5f656e' : '#1f5fbf', off ? 0.6 : lit));
+    glints.forEach((g, k) => { const ph = ((m * 0.8 + k * 7) % 60) / 60; g.setAttribute('opacity', lit > 0.3 && !off ? Math.max(0, 1 - Math.abs(ph - 0.5) * 6) * lit : 0); });
+    offSign.setAttribute('opacity', off ? 1 : 0);
+    // battery
+    const soc = lerp(i ? R[i - 1].soc : 0, r.soc, f);
+    socFill.setAttribute('height', 44 * soc / 100); socFill.setAttribute('y', 17 + 44 * (1 - soc / 100));
+    socFill.setAttribute('fill', soc < 20 ? '#c0392b' : soc < 50 ? '#d1802f' : '#2f8f5b');
+    socT.textContent = Math.round(soc) + ' %';
+    // flows
+    setFlow('pv_grid', r.pv_grid, m); setFlow('pv_bess', r.pv_bess, m); setFlow('grid_bess', r.grid_bess, m); setFlow('bess_grid', r.bess_grid, m);
+    // badge
+    const col = r.price < 0 ? '#6b2fb6' : r.price < avg * 0.7 ? '#2f8f5b' : r.price > avg * 1.25 ? '#c0392b' : '#d1802f';
+    bBg.setAttribute('fill', col); bP.textContent = fmt(r.price);
+    bS.textContent = r.price < 0 ? '▼ záporná cena!' : r.price < avg * 0.7 ? '▼ lacnejšie ako priemer dňa' : r.price > avg * 1.25 ? '▲ drahšie ako priemer dňa' : '≈ okolo priemeru dňa';
+    const hh = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
+    rClock.textContent = hh; document.getElementById('bs-clock').textContent = hh;
+    const rev = lerp(prev.rev_cum, r.rev_cum, f), revPv = lerp(prev.rev_pv_only_cum, r.rev_pv_only_cum, f);
+    rTot.textContent = fmt(rev) + ' €'; rPv.textContent = 'samotná FVE: ' + fmt(revPv) + ' €';
+    // banner
+    const md = MODES[r.mode] || MODES.idle;
+    banT.textContent = md[0]; const bw = 30 + md[0].length * 8.2; banBg.setAttribute('x', -bw / 2); banBg.setAttribute('width', bw);
+    // chart
+    const up = R.filter((q) => q.m <= m);
+    prL.setAttribute('d', 'M' + up.map((q) => `${x(q.m)},${y(q.price)}`).join('L'));
+    socL.setAttribute('d', `M${x(0)},${ys(0)}` + up.map((q) => `L${x(q.m + 15)},${ys(q.soc)}`).join(''));
+    socA.setAttribute('d', `M${x(0)},${CH_B}` + up.map((q) => `L${x(q.m + 15)},${ys(q.soc)}`).join('') + `L${x(Math.min(1440, (up.length ? up[up.length - 1].m + 15 : 0)))},${CH_B}Z`);
+    cur.setAttribute('x1', x(m)); cur.setAttribute('x2', x(m)); cur.setAttribute('y1', CH_T); cur.setAttribute('y2', CH_B);
+    dot.setAttribute('cx', x(m)); dot.setAttribute('cy', y(r.price)); dot.setAttribute('fill', col);
+    let txt = md[1];
+    if (m >= 1425) txt = `✅ Koniec dňa. FVE spolu s batériou utŕžila ${fmt(meta.rev_total)} €, samotná FVE by utŕžila len ${fmt(meta.rev_pv_only)} €. Batéria nezvyšuje výrobu. Presúva ju do hodín, keď má elektrina vyššiu cenu, a zarába aj na nočnej arbitráži a na záporných cenách.`;
+    const ce = document.getElementById('bs-cap'); if (ce.textContent !== txt) ce.textContent = txt;
+    document.getElementById('bs-time').value = Math.round(m);
+  }
+
+  const DUR = 36000; let t = 0, playing = false, last = null;
+  const btn = document.getElementById('bs-play'), rng = document.getElementById('bs-time');
+  const setBtn = () => { btn.textContent = playing ? '⏸ Pauza' : '▶ Spustiť'; btn.setAttribute('aria-pressed', playing ? 'true' : 'false'); };
+  function tick(ts) { if (!playing) return; if (last != null) t += Math.min(100, ts - last) / DUR * 1440; last = ts; if (t >= 1439) { t = 1439; render(t); playing = false; setBtn(); return; } render(t); requestAnimationFrame(tick); }
+  btn.addEventListener('click', () => { playing = !playing; if (playing) { if (t >= 1439) t = 0; last = null; requestAnimationFrame(tick); } setBtn(); });
+  rng.addEventListener('input', () => { playing = false; setBtn(); t = +rng.value; render(t); });
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  fetch('data/bess_day.json').then((r) => r.json()).then((j) => {
+    setup(j); t = reduce ? 840 : 0; render(t);
+    if (!reduce && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((en) => { if (en[0].isIntersecting && !playing && t === 0) { playing = true; last = null; setBtn(); requestAnimationFrame(tick); io.disconnect(); } }, { threshold: 0.4 });
+      io.observe(svg);
+    }
+  }).catch(() => { document.getElementById('bs-cap').textContent = 'Dáta pre animáciu sa nepodarilo načítať.'; });
 })();
 </script>
 
